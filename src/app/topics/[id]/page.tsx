@@ -6,7 +6,7 @@ import { getDb } from '@/db/client';
 import { getTopic } from '@/lib/topics/queries';
 import { listScriptsForTopic } from '@/lib/scripts/queries';
 import { LENGTH_LABEL } from '@/lib/scripts/prompt';
-import { CATEGORY_EMOJI, CATEGORY_LABEL, hostOf } from '@/lib/ui/format';
+import { CATEGORY_EMOJI, CATEGORY_LABEL, hostOf, safeHref } from '@/lib/ui/format';
 import { STATUS_LABEL } from '@/lib/ui/status';
 import { Generator } from './Generator';
 
@@ -48,7 +48,7 @@ async function TopicView({ params }: { params: PageProps<'/topics/[id]'>['params
         <ul className="flex flex-col gap-1 text-sm">
           {topic.sourceUrls.map((u) => (
             <li key={u}>
-              <a href={u} target="_blank" rel="noreferrer" className="text-fuchsia-400 hover:underline">
+              <a href={safeHref(u)} target="_blank" rel="noreferrer" className="text-fuchsia-400 hover:underline">
                 {hostOf(u)} ↗
               </a>
             </li>

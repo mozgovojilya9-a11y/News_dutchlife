@@ -18,3 +18,13 @@ export function hostOf(url: string): string {
     return url;
   }
 }
+
+/** Only http(s) links may be rendered as href; anything else (javascript:, data:, garbage) is dropped. */
+export function safeHref(url: string): string | undefined {
+  try {
+    const u = new URL(url.trim());
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}

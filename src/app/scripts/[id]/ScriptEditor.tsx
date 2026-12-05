@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Fragment, useState, useTransition } from 'react';
 import type { ScriptLength, ScriptStatus } from '@/db/schema';
-import { formatScriptForCopy } from '@/lib/scripts/markup';
+import { formatScriptForCopy, parseHashtags } from '@/lib/scripts/markup';
+import { safeHref } from '@/lib/ui/format';
 import type { BlockKind, ScriptDoc } from '@/lib/scripts/types';
 import { STATUS_LABEL } from '@/lib/ui/status';
 import { regenerateBlock, saveScript, setStatus } from './actions';
@@ -37,6 +38,7 @@ export function ScriptEditor(props: { id: number; topicId: number; length: Scrip
   const [msg, setMsg] = useState<string | null>(null);
   const [saving, startSave] = useTransition();
   const [regenAll, setRegenAll] = useState(false);
+  const [tagsRaw, setTagsRaw] = useState(props.initial.hashtags.join(' '));
 
   const update = (d: ScriptDoc) => {
     setDoc(d);
@@ -127,8 +129,11 @@ export function ScriptEditor(props: { id: number; topicId: number; length: Scrip
         <h3 className="font-semibold">#️⃣ Хэштеги</h3>
         <input
           className="input text-sm"
-          value={doc.hashtags.join(' ')}
-          onChange={(e) => update({ ...doc, hashtags: e.target.value.split(/\s+/).filter(Boolean) })}
+          value={tagsRaw}
+          onChange={(e) => {
+            setTagsRaw(e.target.value);
+            update({ ...doc, hashtags: parseHashtags(e.target.value) });
+          }}
         />
       </section>
 
@@ -136,8 +141,8 @@ export function ScriptEditor(props: { id: number; topicId: number; length: Scrip
         <section className="card flex flex-col gap-1 text-sm">
           <h3 className="font-semibold">🔗 Источники</h3>
           {doc.sources.map((s, i) =>
-            s.url ? (
-              <a key={i} href={s.url} target="_blank" rel="noreferrer" className="text-fuchsia-400 hover:underline">
+            safeHref(s.url) ? (
+              <a key={i} href={safeHref(s.url)} target="_blank" rel="noreferrer" className="text-fuchsia-400 hover:underline">
                 {s.title} ↗
               </a>
             ) : (

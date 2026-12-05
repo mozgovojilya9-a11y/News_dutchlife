@@ -30,11 +30,7 @@ export function parseScriptMarkup(text: string, unverified: boolean): ScriptDoc 
   for (const s of sections) {
     const body = joinLines(s.lines);
     if (s.title === 'ПОДПИСЬ') doc.caption = body;
-    else if (s.title === 'ХЭШТЕГИ')
-      doc.hashtags = body
-        .split(/[\s,]+/)
-        .filter(Boolean)
-        .map((t) => (t.startsWith('#') ? t : `#${t}`));
+    else if (s.title === 'ХЭШТЕГИ') doc.hashtags = parseHashtags(body);
     else if (s.title === 'ИСТОЧНИКИ')
       doc.sources = s.lines
         .map((l) => l.replace(/^\s*[-*•]\s*/, '').trim())
@@ -75,4 +71,11 @@ export function cleanBlockReply(raw: string): string {
   const text = raw.replace(/^\s*#{1,}[^\n]*\n/, '').trim();
   const m = /^["«]([\s\S]*)["»]$/.exec(text);
   return (m ? m[1] : text).trim();
+}
+
+export function parseHashtags(raw: string): string[] {
+  return raw
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map((t) => (t.startsWith('#') ? t : `#${t}`));
 }
