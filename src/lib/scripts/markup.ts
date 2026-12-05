@@ -69,3 +69,10 @@ export function formatScriptForCopy(doc: ScriptDoc): string {
   return out.join('\n');
 }
 
+
+/** Cleans a single-block AI reply: drops a leading markdown header and wrapping quotes. */
+export function cleanBlockReply(raw: string): string {
+  const text = raw.replace(/^\s*#{1,}[^\n]*\n/, '').trim();
+  const m = /^["«]([\s\S]*)["»]$/.exec(text);
+  return (m ? m[1] : text).trim();
+}

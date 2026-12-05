@@ -73,3 +73,11 @@ describe('formatScriptForCopy', () => {
     expect(parseScriptMarkup(formatScriptForCopy(d), true)).toEqual(d);
   });
 });
+
+import { cleanBlockReply } from '@/lib/scripts/markup';
+
+describe('cleanBlockReply', () => {
+  it('strips a leading header line', () => expect(cleanBlockReply('## ХУК | 0–3 с\nНовый хук')).toBe('Новый хук'));
+  it('strips wrapping quotes', () => expect(cleanBlockReply('«Новый\nхук»')).toBe('Новый\nхук'));
+  it('keeps plain text', () => expect(cleanBlockReply('  Текст  ')).toBe('Текст'));
+});

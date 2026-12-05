@@ -43,3 +43,28 @@ describe('buildScriptPrompt', () => {
     expect(system).toContain('[ВСТАВКА:');
   });
 });
+
+import { buildBlockRegenPrompt } from '@/lib/scripts/prompt';
+import type { ScriptDoc } from '@/lib/scripts/types';
+
+const regenDoc: ScriptDoc = {
+  blocks: [
+    { kind: 'hook', timing: '0–3 с', text: 'Старый хук' },
+    { kind: 'body', timing: '3–40 с', text: 'Тело про кота' },
+    { kind: 'cta', timing: '52–60 с', text: 'А вы?' },
+  ],
+  caption: '', hashtags: [], sources: [], unverified: false,
+};
+
+describe('buildBlockRegenPrompt', () => {
+  it('shows the other blocks as context and asks only for the new block text', () => {
+    const { system, prompt } = buildBlockRegenPrompt({ doc: regenDoc, index: 0, topic: topic(), context: 'ctx', style: noStyle });
+    expect(prompt).toContain('Тело про кота');
+    expect(prompt).toContain('А вы?');
+    expect(prompt).toContain('>>> ХУК');
+    expect(system).toContain('только новый текст этого блока');
+  });
+  it('keeps the serious rule', () => {
+    expect(buildBlockRegenPrompt({ doc: regenDoc, index: 1, topic: topic({ serious: true }), context: 'c', style: noStyle }).system).toContain('Без шуток');
+  });
+});
