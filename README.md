@@ -10,7 +10,7 @@
 |---|---|---|
 | Аккаунт GitHub | github.com | Хранить код и раз в 3 часа запускать сбор тем |
 | Аккаунт Vercel | vercel.com (войти через GitHub) | Хостинг приложения, бесплатный тариф Hobby |
-| База Neon | neon.tech (бесплатный тариф) | Хранение тем и сценариев |
+| База Supabase | supabase.com (бесплатный тариф) | Хранение тем и сценариев |
 | Ключ Gemini | aistudio.google.com → Get API key | ИИ, бесплатный тариф |
 | Ключ Groq (по желанию) | console.groq.com → API Keys | Запасной ИИ, если Gemini упрётся в лимит |
 | Приложение Reddit (по желанию) | см. ниже | Мемы и «странные новости» с Reddit |
@@ -21,7 +21,7 @@
 
 | Переменная | Что это |
 |---|---|
-| `DATABASE_URL` | Строка подключения из Neon (Connection string) |
+| `DATABASE_URL` | Supabase → Connect → Transaction pooler (порт 6543), с паролем базы |
 | `APP_PASSWORD` | Общий пароль для входа: ты и друг |
 | `SESSION_SECRET` | Случайная строка: `openssl rand -base64 32` |
 | `CRON_SECRET` | Ещё одна случайная строка, для запуска сбора по расписанию |
@@ -33,10 +33,10 @@
 ## Деплой
 
 1. Залей код в **приватный** репозиторий GitHub.
-2. В Neon создай проект и скопируй `DATABASE_URL`. На своём компьютере создай миграции базы:
+2. В Supabase создай проект и скопируй строку подключения `DATABASE_URL`. На своём компьютере создай таблицы в базе:
    ```bash
    npm install
-   DATABASE_URL="строка-из-neon" npm run db:migrate
+   DATABASE_URL="строка-из-supabase" npm run db:migrate
    ```
 3. В Vercel: **Add New → Project** → выбери репозиторий → в **Environment Variables** добавь все переменные из таблицы → **Deploy**.
 4. В GitHub-репозитории: **Settings → Secrets and variables → Actions → New repository secret**:
@@ -71,7 +71,7 @@ Reddit блокирует анонимные запросы с серверов,
 
 ```bash
 cp .env.example .env.local        # заполни переменные
-# Локальная база без аккаунта Neon:
+# Локальная база без аккаунта Supabase:
 echo 'DATABASE_URL=pglite:./.data/dev' >> .env.local
 mkdir -p .data && (set -a; . ./.env.local; set +a; npm run db:migrate)
 npm run dev
