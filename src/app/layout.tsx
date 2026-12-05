@@ -9,6 +9,8 @@ const inter = Inter({ variable: '--font-inter', subsets: ['latin', 'cyrillic'] }
 export const metadata: Metadata = {
   title: 'Новостная кухня',
   description: 'Темы и сценарии для новостных TikTok-роликов',
+  icons: { icon: '/icons/icon-192.png', apple: '/icons/icon-192.png' },
+  appleWebApp: { capable: true, title: 'Новости', statusBarStyle: 'black-translucent' },
 };
 
 export const viewport: Viewport = {

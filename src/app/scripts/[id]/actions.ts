@@ -11,6 +11,7 @@ import { buildBlockRegenPrompt } from '@/lib/scripts/prompt';
 import { getScript, updateScript } from '@/lib/scripts/queries';
 import type { ScriptDoc } from '@/lib/scripts/types';
 import { extractArticle } from '@/lib/topics/extract';
+import { getProviderName, getStyle } from '@/lib/settings/queries';
 
 export async function saveScript(id: number, doc: ScriptDoc): Promise<void> {
   await updateScript(getDb(), id, { doc });
@@ -28,7 +29,8 @@ export async function regenerateBlock(id: number, doc: ScriptDoc, index: number)
   if (!script || !doc.blocks[index]) return { error: 'Сценарий не найден' };
   const context = await buildTopicContext(script.topic, await rawExcerptsFor(db, script.topic.id), extractArticle);
   try {
-    const raw = await getProvider().text(buildBlockRegenPrompt({ doc, index, topic: script.topic, context, style: { about: '', examples: '' } }));
+    const ai = getProvider(await getProviderName(db));
+    const raw = await ai.text(buildBlockRegenPrompt({ doc, index, topic: script.topic, context, style: await getStyle(db) }));
     const text = cleanBlockReply(raw);
     return text ? { text } : { error: 'ИИ вернул пустой ответ, попробуй ещё раз' };
   } catch (e) {
