@@ -1,0 +1,32 @@
+import type { SourceDef } from './types';
+
+const reddit = (sub: string, category: SourceDef['category']): SourceDef => ({
+  id: `reddit_${sub.toLowerCase()}`,
+  name: `r/${sub}`,
+  category,
+  kind: 'reddit',
+  url: `https://www.reddit.com/r/${sub}`,
+  subreddit: sub,
+});
+
+// Проверено 2026-12-05. Никаких российских государственных и провластных СМИ.
+export const SOURCES: SourceDef[] = [
+  { id: 'bbc_world', name: 'BBC World', category: 'news', kind: 'rss', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
+  { id: 'guardian_world', name: 'The Guardian World', category: 'news', kind: 'rss', url: 'https://www.theguardian.com/world/rss' },
+  { id: 'npr_world', name: 'NPR World', category: 'news', kind: 'rss', url: 'https://feeds.npr.org/1004/rss.xml' },
+  { id: 'ap', name: 'AP (feedx)', category: 'news', kind: 'rss', url: 'https://feedx.net/rss/ap.xml' },
+  { id: 'bbc_ru', name: 'BBC Русская служба', category: 'news', kind: 'rss', url: 'https://feeds.bbci.co.uk/russian/rss.xml' },
+  { id: 'dw_ru', name: 'DW на русском', category: 'news', kind: 'rss', url: 'https://rss.dw.com/rdf/rss-ru-all' },
+  { id: 'meduza', name: 'Meduza', category: 'news', kind: 'rss', url: 'https://meduza.io/rss/all' },
+  { id: 'pravda_ua_ru', name: 'Украинская правда (рус.)', category: 'news', kind: 'rss', url: 'https://www.pravda.com.ua/rus/rss/' },
+  reddit('worldnews', 'news'),
+  reddit('nottheonion', 'news'),
+  reddit('memes', 'memes'),
+  reddit('OutOfTheLoop', 'memes'),
+  reddit('interestingasfuck', 'trends'),
+  { id: 'kym_news', name: 'Know Your Meme — новости', category: 'memes', kind: 'rss', url: 'https://knowyourmeme.com/newsfeed.rss' },
+  { id: 'kym_memes', name: 'Know Your Meme — мемы', category: 'memes', kind: 'rss', url: 'https://knowyourmeme.com/memes.rss' },
+  { id: 'gtrends_us', name: 'Google Trends US', category: 'trends', kind: 'rss', url: 'https://trends.google.com/trending/rss?geo=US' },
+  { id: 'gtrends_nl', name: 'Google Trends NL', category: 'trends', kind: 'rss', url: 'https://trends.google.com/trending/rss?geo=NL' },
+  { id: 'gtrends_gb', name: 'Google Trends GB', category: 'trends', kind: 'rss', url: 'https://trends.google.com/trending/rss?geo=GB' },
+];

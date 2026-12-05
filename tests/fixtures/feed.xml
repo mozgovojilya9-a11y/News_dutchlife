@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Test</title><link>https://example.com</link><description>d</description>
+<item><title>First story</title><link>https://Example.com/a/?utm_source=rss#x</link><description>&lt;p&gt;Hello &lt;b&gt;world&lt;/b&gt;&lt;/p&gt;</description><pubDate>Fri, 04 Dec 2026 10:00:00 GMT</pubDate></item>
+<item><title>Second story</title><link>https://example.com/b</link><description>Plain text</description></item>
+<item><title>Third story</title><link>https://example.com/c?id=3</link><description>Third</description><pubDate>Fri, 04 Dec 2026 12:00:00 GMT</pubDate></item>
+</channel></rss>
