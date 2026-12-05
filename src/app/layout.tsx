@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import { Suspense } from 'react';
 import { Nav } from '@/components/Nav';
 
 const inter = Inter({ variable: '--font-inter', subsets: ['latin', 'cyrillic'] });
@@ -21,7 +22,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="ru" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full">
         {children}
-        <Nav />
+        <Suspense>
+          <Nav />
+        </Suspense>
       </body>
     </html>
   );
