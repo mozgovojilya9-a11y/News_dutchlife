@@ -1,0 +1,23 @@
+name: Создать таблицы в базе
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['drizzle/**']
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Применить миграции
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npm run db:migrate
