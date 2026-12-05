@@ -1,20 +1,28 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 const PX_PER_SPEED = 12; // px per second per speed step
 
+const listeners = new Set<() => void>();
+const subscribe = (cb: () => void) => {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+};
+
+/** Number persisted in localStorage; server render uses the default. */
 function useStored(key: string, initial: number): [number, (v: number) => void] {
-  const [v, setV] = useState(initial);
-  useEffect(() => {
-    const s = localStorage.getItem(key);
-    if (s !== null && !Number.isNaN(Number(s))) setV(Number(s));
-  }, [key]);
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => localStorage.getItem(key),
+    () => null,
+  );
+  const v = raw !== null && !Number.isNaN(Number(raw)) ? Number(raw) : initial;
   const set = useCallback(
     (n: number) => {
-      setV(n);
       localStorage.setItem(key, String(n));
+      listeners.forEach((l) => l());
     },
     [key],
   );
@@ -79,9 +87,9 @@ export function Prompter({ id, paragraphs }: { id: number; paragraphs: string[] 
   }, []);
 
   useEffect(() => {
-    showPanel();
+    hideTimer.current = setTimeout(() => setPanel(false), 3000);
     return () => clearTimeout(hideTimer.current);
-  }, [showPanel]);
+  }, []);
 
   return (
     <div className="fixed inset-0 bg-black text-white select-none" onPointerMove={showPanel}>

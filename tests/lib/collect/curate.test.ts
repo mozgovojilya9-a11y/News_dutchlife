@@ -15,7 +15,8 @@ describe('parseCuration', () => {
     expect(r.map((t) => t.score)).toEqual([0, 7]);
   });
   it('drops a topic without titleRu', () => {
-    const { titleRu: _, ...noTitle } = valid;
+    const noTitle: Partial<typeof valid> = { ...valid };
+    delete noTitle.titleRu;
     expect(parseCuration({ topics: [{ ...noTitle, itemIds: [1] }] }, new Set([1]))).toEqual([]);
   });
   it('drops a topic with an unknown category', () => {
