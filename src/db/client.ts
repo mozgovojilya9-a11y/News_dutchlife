@@ -6,11 +6,23 @@ export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 let db: Db | undefined;
 
+/**
+ * Production: Neon over HTTP (DATABASE_URL=postgres://...).
+ * Local development without an account: DATABASE_URL=pglite:./.data/dev (run `npm run db:migrate` first).
+ */
 export function getDb(): Db {
   if (!db) {
     const url = process.env.DATABASE_URL;
     if (!url) throw new Error('DATABASE_URL is not set');
-    db = drizzle(url, { schema }) as unknown as Db;
+    if (url.startsWith('pglite:')) {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { PGlite } = require('@electric-sql/pglite') as typeof import('@electric-sql/pglite');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { drizzle: drizzlePglite } = require('drizzle-orm/pglite') as typeof import('drizzle-orm/pglite');
+      db = drizzlePglite(new PGlite(url.slice('pglite:'.length)), { schema }) as unknown as Db;
+    } else {
+      db = drizzle(url, { schema }) as unknown as Db;
+    }
   }
   return db;
 }
