@@ -45,6 +45,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: desktop/RELEASE_NOTES.md
       - uses: actions/download-artifact@v8
         with:
           path: out
@@ -53,8 +56,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cp desktop/RELEASE_NOTES.md notes.md
+          echo "Приложение для Mac (.dmg) и Windows (.exe). Инструкция: ${{ vars.APP_URL || 'https://novostnaya-kuhnya.vercel.app' }}/install" >> notes.md
           gh release create "desktop-v1.0.${{ github.run_number }}" out/* \
             --repo "${{ github.repository }}" \
             --title "Новостная кухня 1.0.${{ github.run_number }}" \
-            --notes "Приложение для Mac (.dmg) и Windows (.exe). Как установить: ${{ vars.APP_URL || 'https://novostnaya-kuhnya.vercel.app' }}/install" \
+            --notes-file notes.md \
             --latest
