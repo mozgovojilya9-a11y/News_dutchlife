@@ -5,6 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Новостная кухня',
     short_name: 'Новости',
     description: 'Темы и сценарии для новостных TikTok-роликов',
+    id: '/',
     start_url: '/',
     display: 'standalone',
     background_color: '#0b0b0f',

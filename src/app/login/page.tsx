@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState } from 'react';
 import { login } from './actions';
 
@@ -15,6 +16,9 @@ export default function LoginPage() {
           {pending ? 'Входим…' : 'Войти'}
         </button>
       </form>
+      <Link href="/install" className="text-center text-sm text-zinc-400 hover:text-fuchsia-400">
+        ⬇️ Скачать приложение на Mac, Windows или Android
+      </Link>
     </main>
   );
 }

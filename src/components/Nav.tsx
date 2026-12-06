@@ -11,7 +11,7 @@ const ITEMS = [
 
 export function Nav() {
   const path = usePathname();
-  if (path === '/login' || path.endsWith('/prompter')) return null;
+  if (path === '/login' || path === '/install' || path.endsWith('/prompter')) return null;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-800 bg-zinc-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <div className="mx-auto flex max-w-2xl">

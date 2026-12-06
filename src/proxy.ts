@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { SESSION_COOKIE, verifySession } from '@/lib/auth/session';
 
-const PUBLIC_PREFIXES = ['/login', '/api/cron/', '/manifest.webmanifest', '/icons/', '/_next/', '/favicon.ico'];
+const PUBLIC_PREFIXES = ['/login', '/install', '/api/cron/', '/manifest.webmanifest', '/icons/', '/_next/', '/favicon.ico'];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
