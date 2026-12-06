@@ -8,7 +8,7 @@ import { buildTopicContext, rawExcerptsFor } from '@/lib/scripts/context';
 import { RATE_LIMIT_MSG } from '@/lib/scripts/generate';
 import { cleanBlockReply } from '@/lib/scripts/markup';
 import { buildBlockRegenPrompt } from '@/lib/scripts/prompt';
-import { getScript, updateScript } from '@/lib/scripts/queries';
+import { deleteScript, getScript, updateScript } from '@/lib/scripts/queries';
 import type { ScriptDoc } from '@/lib/scripts/types';
 import { extractArticle } from '@/lib/topics/extract';
 import { getProviderName, getStyle } from '@/lib/settings/queries';
@@ -20,6 +20,11 @@ export async function saveScript(id: number, doc: ScriptDoc): Promise<void> {
 
 export async function setStatus(id: number, status: ScriptStatus): Promise<void> {
   await updateScript(getDb(), id, { status });
+  revalidatePath('/scripts');
+}
+
+export async function removeScript(id: number): Promise<void> {
+  await deleteScript(getDb(), id);
   revalidatePath('/scripts');
 }
 

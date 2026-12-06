@@ -8,7 +8,7 @@ import { formatScriptForCopy, parseHashtags } from '@/lib/scripts/markup';
 import { safeHref } from '@/lib/ui/format';
 import type { BlockKind, ScriptDoc } from '@/lib/scripts/types';
 import { STATUS_LABEL } from '@/lib/ui/status';
-import { regenerateBlock, saveScript, setStatus } from './actions';
+import { regenerateBlock, removeScript, saveScript, setStatus } from './actions';
 
 const KIND_LABEL: Record<BlockKind, string> = { hook: '🎣 Хук', body: '📖 Суть', punch: '😂 Панч', cta: '💬 Призыв' };
 
@@ -156,6 +156,16 @@ export function ScriptEditor(props: { id: number; topicId: number; length: Scrip
 
       <button className="btn-ghost" disabled={regenAll} onClick={regenerateAll}>
         {regenAll ? '⏳ Пишу новую версию…' : '🔁 Перегенерировать всё (новая версия)'}
+      </button>
+      <button
+        className="self-center py-2 text-sm text-zinc-500 hover:text-red-400"
+        onClick={async () => {
+          if (!confirm('Удалить этот сценарий? Его нельзя будет вернуть.')) return;
+          await removeScript(props.id);
+          router.push('/scripts');
+        }}
+      >
+        🗑 Удалить сценарий
       </button>
     </div>
   );

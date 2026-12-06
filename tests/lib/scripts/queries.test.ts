@@ -45,3 +45,16 @@ describe('script queries', () => {
     expect(list[0].topicTitle).toBe('Тема');
   });
 });
+
+describe('deleteScript', () => {
+  it('removes the script', async () => {
+    const { createTestDb } = await import('@/db/test-db');
+    const { topics } = await import('@/db/schema');
+    const { createScript, deleteScript, getScript } = await import('@/lib/scripts/queries');
+    const db = await createTestDb();
+    const [t] = await db.insert(topics).values({ titleRu: 'Т', summaryRu: 'С', category: 'news', score: 1, scoreReason: '', sourceUrls: [] }).returning();
+    const id = await createScript(db, t.id, 'normal', { blocks: [], caption: '', hashtags: [], sources: [], unverified: false });
+    await deleteScript(db, id);
+    expect(await getScript(db, id)).toBeNull();
+  });
+});

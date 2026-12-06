@@ -32,3 +32,7 @@ export async function listScripts(db: Db): Promise<(Script & { topicTitle: strin
 export async function listScriptsForTopic(db: Db, topicId: number): Promise<Script[]> {
   return db.select().from(scripts).where(eq(scripts.topicId, topicId)).orderBy(desc(scripts.createdAt));
 }
+
+export async function deleteScript(db: Db, id: number): Promise<void> {
+  await db.delete(scripts).where(eq(scripts.id, id));
+}
