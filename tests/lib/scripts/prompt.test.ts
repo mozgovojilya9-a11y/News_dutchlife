@@ -3,7 +3,7 @@ import { buildScriptPrompt, LENGTH_SECONDS } from '@/lib/scripts/prompt';
 import type { Topic } from '@/db/schema';
 
 const topic = (o: Partial<Topic> = {}): Topic => ({
-  id: 1, titleRu: 'Кот-мэр', summaryRu: 'Кота выбрали мэром.', category: 'news', score: 9, scoreReason: '', serious: false,
+  id: 1, titleRu: 'Кот-мэр', summaryRu: 'Кота выбрали мэром.', category: 'news', score: 9, scoreReason: '', angleRu: '', serious: false,
   sourceUrls: ['https://bbc.com/a'], custom: false, authorNote: null, contextText: null, unverified: false, createdAt: new Date(), ...o,
 });
 const noStyle = { about: '', examples: '' };
@@ -66,5 +66,12 @@ describe('buildBlockRegenPrompt', () => {
   });
   it('keeps the serious rule', () => {
     expect(buildBlockRegenPrompt({ doc: regenDoc, index: 1, topic: topic({ serious: true }), context: 'c', style: noStyle }).system).toContain('Без шуток');
+  });
+});
+
+describe('buildScriptPrompt angle', () => {
+  it('passes the editor angle when present', () => {
+    expect(buildScriptPrompt({ topic: topic({ angleRu: 'Сравнить с котом Шрёдингера' }), context: 'c', length: 'normal', style: noStyle }).prompt).toContain('Сравнить с котом Шрёдингера');
+    expect(buildScriptPrompt({ topic: topic(), context: 'c', length: 'normal', style: noStyle }).prompt).not.toContain('Идея подачи');
   });
 });

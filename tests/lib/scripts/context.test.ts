@@ -3,7 +3,7 @@ import { buildTopicContext } from '@/lib/scripts/context';
 import type { Topic } from '@/db/schema';
 
 const topic = (o: Partial<Topic> = {}): Topic => ({
-  id: 1, titleRu: 'T', summaryRu: 'S', category: 'news', score: 5, scoreReason: '', serious: false,
+  id: 1, titleRu: 'T', summaryRu: 'S', category: 'news', score: 5, scoreReason: '', angleRu: '', serious: false,
   sourceUrls: ['https://a.test/1', 'https://a.test/2', 'https://a.test/3', 'https://a.test/4'], custom: false,
   authorNote: null, contextText: null, unverified: false, createdAt: new Date(), ...o,
 });

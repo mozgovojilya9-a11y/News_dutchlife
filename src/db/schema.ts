@@ -12,6 +12,8 @@ export const topics = pgTable('topics', {
   category: categoryEnum('category').notNull(),
   score: integer('score').notNull(),
   scoreReason: text('score_reason').notNull(),
+  /** Funny angle for the video: the joke, the hook idea and what meme to show. */
+  angleRu: text('angle_ru').notNull().default(''),
   serious: boolean('serious').notNull().default(false),
   sourceUrls: text('source_urls').array().notNull().default([]),
   custom: boolean('custom').notNull().default(false),

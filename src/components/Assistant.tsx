@@ -1,24 +1,46 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { extractScript } from '@/lib/assistant/prompt';
 import { LionIcon } from './LionIcon';
+
+const STORAGE_KEY = 'assistant:chat';
+const loadChat = (): Msg[] => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const v = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string') : [];
+  } catch {
+    return [];
+  }
+};
 
 type Msg = { role: 'user' | 'assistant'; content: string; error?: boolean };
 
 const HIDDEN = (path: string) => path === '/login' || path === '/install' || path.endsWith('/prompter');
 
 function suggestionsFor(path: string): string[] {
-  if (/^\/scripts\/\d+/.test(path)) return ['Как сделать хук смешнее?', 'Сократи сценарий до 30 секунд', 'Какие мемы вставить?', 'Придумай 3 варианта панча'];
-  if (/^\/topics\/\d+/.test(path)) return ['Как смешно подать эту тему?', 'Напиши сценарий на 60 секунд', 'Придумай 3 хука'];
-  return ['Что снять сегодня из ленты?', 'Придумай идею для ролика', 'Помоги написать хук', 'Как сделать ролик смешнее?'];
+  if (/^\/scripts\/\d+/.test(path))
+    return ['Сделай хук цепляющим — дай 3 варианта', 'Где тут затянуто? Сократи до 30 секунд', 'Какие мемы вставить и где?', 'Придумай панч смешнее'];
+  if (/^\/topics\/\d+/.test(path)) return ['Дай 3 разных подачи этой темы', 'Напиши сценарий на 60 секунд', 'Придумай 3 хука', 'Как это связать с жизнью в Нидерландах?'];
+  return ['Топ-3 темы из ленты для ролика сегодня', 'Самая абсурдная новость недели?', 'Придумай идею для мем-ролика', 'Хочу ролик про жизнь в Нидерландах'];
 }
 
-/** Inline **bold**, rendered as React text (no HTML from the model). */
+/** Inline **bold** and [[тема:ID]] links, rendered as React elements (no HTML from the model). */
 function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : <Fragment key={i}>{part}</Fragment>,
-  );
+  return text.split(/(\*\*[^*]+\*\*|\[\[тема:\d+\]\])/g).map((part, i) => {
+    const ref = /^\[\[тема:(\d+)\]\]$/.exec(part);
+    if (ref)
+      return (
+        <Link key={i} href={`/topics/${ref[1]}`} className="mx-0.5 inline-block rounded-md bg-fuchsia-900/60 px-1.5 py-0.5 text-xs font-medium text-fuchsia-200 no-underline hover:bg-fuchsia-800">
+          открыть тему →
+        </Link>
+      );
+    if (part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    return <Fragment key={i}>{part}</Fragment>;
+  });
 }
 
 /** Minimal markdown: headings, bullets and bold — enough for scripts and idea lists. */
@@ -47,8 +69,10 @@ function SendIcon() {
 
 export function Assistant() {
   const path = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [msgs, setMsgs] = useState<Msg[]>(loadChat);
+  const [saving, setSaving] = useState<number | null>(null);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
@@ -58,13 +82,36 @@ export function Assistant() {
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [msgs]);
+    // Keep the chat between app restarts (last 30 messages, without errors).
+    if (!busy) localStorage.setItem(STORAGE_KEY, JSON.stringify(msgs.filter((m) => !m.error).slice(-30)));
+  }, [msgs, busy]);
 
   useEffect(() => {
     if (open) field.current?.focus();
   }, [open]);
 
   if (HIDDEN(path)) return null;
+
+  async function saveScript(i: number) {
+    const question = [...msgs.slice(0, i)].reverse().find((m) => m.role === 'user')?.content ?? '';
+    setSaving(i);
+    try {
+      const res = await fetch('/api/assistant/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reply: msgs[i].content, path, question }),
+      });
+      const r = (await res.json()) as { ok: boolean; scriptId?: number; error?: string };
+      if (r.ok && r.scriptId) {
+        setOpen(false);
+        router.push(`/scripts/${r.scriptId}`);
+      } else alert(r.error ?? 'Не получилось сохранить');
+    } catch {
+      alert('Нет связи с сервером');
+    } finally {
+      setSaving(null);
+    }
+  }
 
   async function send(text: string) {
     const q = text.trim();
@@ -174,16 +221,27 @@ export function Assistant() {
                       {m.content ? <Rich text={m.content} /> : <span className="inline-block animate-pulse text-zinc-500">Лёва думает…</span>}
                     </div>
                     {m.content && !m.error && !(busy && i === msgs.length - 1) && (
-                      <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(m.content);
-                          setCopied(i);
-                          setTimeout(() => setCopied(null), 1500);
-                        }}
-                        className="mt-1 ml-1 text-xs text-zinc-500 hover:text-zinc-300"
-                      >
-                        {copied === i ? '✓ Скопировано' : 'Копировать'}
-                      </button>
+                      <div className="mt-1 ml-1 flex flex-wrap items-center gap-3">
+                        {extractScript(m.content) && (
+                          <button
+                            onClick={() => saveScript(i)}
+                            disabled={saving !== null}
+                            className="rounded-full bg-fuchsia-700 px-3 py-1 text-xs font-medium text-white hover:bg-fuchsia-600 disabled:opacity-50"
+                          >
+                            {saving === i ? 'Сохраняю…' : '💾 Сохранить как сценарий'}
+                          </button>
+                        )}
+                        <button
+                          onClick={() => {
+                            navigator.clipboard.writeText(m.content.replace(/\[\[тема:\d+\]\]/g, ''));
+                            setCopied(i);
+                            setTimeout(() => setCopied(null), 1500);
+                          }}
+                          className="text-xs text-zinc-500 hover:text-zinc-300"
+                        >
+                          {copied === i ? '✓ Скопировано' : 'Копировать'}
+                        </button>
+                      </div>
                     )}
                   </div>
                 ),

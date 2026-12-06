@@ -1,33 +1,54 @@
-import type { Style } from '@/lib/scripts/prompt';
+import { COMEDY_CRAFT, type Style } from '@/lib/scripts/prompt';
 
 export type ChatMessage = { role: 'user' | 'assistant'; content: string };
 
 export const MAX_MESSAGES = 16;
 export const MAX_MESSAGE_CHARS = 4000;
 
+export type FeedTopic = { id: number; title: string; category: string; score: number; summary: string; angle: string };
+
 export type AssistantContext = {
   /** What the user has open right now: a topic or a script, already as text. */
   page: string | null;
   /** Fresh topics from the feed, so the assistant can suggest what to film. */
-  feed: { id: number; title: string; category: string; score: number }[];
+  feed: FeedTopic[];
   style: Style;
 };
 
-const ROLE = `Ты — Лёва, лев с карандашом, ИИ-помощник русскоязычного юмористического TikTok-канала про мировые новости, мемы и тренды. Ведущие — украинцы, живут в Нидерландах. В новостной серии автор один рассказывает в кадре, разговорно и с шутками, ролики около 60 секунд, в монтаже вставляет мемы и картинки.
+/** How the assistant links to a feed topic; the chat turns it into a clickable chip. */
+export const TOPIC_REF_RE = /\[\[тема:(\d+)\]\]/g;
+
+const ROLE = `Ты — Лёва, лев с карандашом, ИИ-помощник русскоязычного юмористического TikTok-канала про мировые новости, мемы и тренды. Ведущие — украинцы, живут в Нидерландах. В новостной серии автор один рассказывает в кадре, разговорно и с шутками, ролики около 60 секунд (примерно 150 слов речи), в монтаже вставляет мемы и картинки.
 
 Чем ты помогаешь:
-- подсказываешь идеи и темы для роликов (в том числе из ленты ниже);
-- помогаешь выбрать подачу, хук, панч и призыв к комментариям;
+- подбираешь темы и идеи для роликов, в первую очередь из ленты ниже;
+- придумываешь подачу: хук, шутки, панч, призыв к комментариям, какие мемы вставить;
 - пишешь и переписываешь сценарии и отдельные куски;
-- отвечаешь на вопросы по открытому сценарию.
+- отвечаешь на вопросы по открытому сценарию и помогаешь его улучшить.
 
 Как отвечать:
-- по-русски, на «ты», коротко и по делу, живым языком; можно с юмором;
-- если просят сценарий — пиши блоками ХУК / СУТЬ / ПАНЧ / ПРИЗЫВ с примерными таймингами и пометками монтажа [ВСТАВКА: …] (мем-шаблон по названию, картинка, скрин заголовка);
-- если описание ситуации расплывчатое — предложи 2–3 варианта или задай один уточняющий вопрос;
-- факты бери только из того, что дал автор, и из контекста ниже. Не выдумывай цифры, имена, цитаты и события. Если факта не знаешь — так и скажи и предложи, что проверить;
+- по-русски, на «ты», коротко и по делу, живым языком, с юмором; без воды и вступлений вроде «Отличный вопрос!»;
+- когда предлагаешь темы из ленты — ставь ссылку на тему в виде [[тема:ID]] (ID из списка ленты), чтобы автор мог её открыть одним нажатием;
+- идею оформляй так: **название**, затем «Хук:» (первая фраза ролика), «Почему смешно:» (одна строка), «Вставки:» (какие мемы или картинки);
+- если просят сценарий целиком — пиши строго в формате ниже, тогда его можно сохранить в приложение одной кнопкой:
+## ХУК | 0–3 с
+<первая фраза>
+## СУТЬ | 3–40 с
+<что произошло, с шутками и [ВСТАВКА: …]>
+## ПАНЧ | 40–52 с
+<смешная концовка>
+## ПРИЗЫВ | 52–60 с
+<вопрос зрителям>
+## ПОДПИСЬ
+<подпись к видео>
+## ХЭШТЕГИ
+<5–8 хэштегов>
+- если описание расплывчатое — предложи 2–3 разных варианта подачи, а не один; если без уточнения никак — задай один короткий вопрос;
+- факты бери только из того, что дал автор, и из контекста ниже. Не выдумывай цифры, имена, цитаты и события. Если факта не знаешь — так и скажи и подскажи, что проверить;
 - над войной (особенно войной в Украине), терактами, катастрофами и смертями не шутим: такие темы — спокойно и уважительно, без мемов;
-- никакой пропаганды ни с какой стороны.`;
+- никакой пропаганды ни с какой стороны.
+
+${COMEDY_CRAFT}`;
 
 /** Builds the system instruction and the prompt (with the conversation so far) for one assistant reply. */
 export function buildAssistantPrompt(messages: ChatMessage[], ctx: AssistantContext): { system: string; prompt: string } {
@@ -36,8 +57,8 @@ export function buildAssistantPrompt(messages: ChatMessage[], ctx: AssistantCont
   if (ctx.style.examples.trim()) parts.push(`Примеры наших удачных сценариев (повторяй подачу, не содержание):\n${ctx.style.examples.trim()}`);
   if (ctx.feed.length) {
     parts.push(
-      `Свежие темы из ленты приложения (оценка «годится для ролика» 0–10):\n${ctx.feed
-        .map((t) => `- [${t.category}, ${t.score}/10] ${t.title}`)
+      `Свежие темы из ленты приложения (ID, категория, оценка «годится для ролика» 0–10):\n${ctx.feed
+        .map((t) => `- [[тема:${t.id}]] [${t.category}, ${t.score}/10] ${t.title}\n  Суть: ${t.summary}${t.angle ? `\n  Идея подачи: ${t.angle}` : ''}`)
         .join('\n')}`,
     );
   }
@@ -73,4 +94,12 @@ export function pageTarget(path: string): { kind: 'topic' | 'script'; id: number
   const m = /^\/(topics|scripts)\/(\d+)(?:\/|$)/.exec(path);
   if (!m) return null;
   return { kind: m[1] === 'topics' ? 'topic' : 'script', id: Number(m[2]) };
+}
+
+/** The part of an assistant reply that is a script: from the "## ХУК" header on, or null if there is none. */
+export function extractScript(reply: string): string | null {
+  const m = /^[ \t]*#{2,}\s*ХУК(?=[\s|]|$)/im.exec(reply);
+  if (!m) return null;
+  const text = reply.slice(m.index).trim();
+  return /^[ \t]*#{2,}\s*(СУТЬ|ПАНЧ|ПРИЗЫВ)(?=[\s|]|$)/im.test(text) ? text : null;
 }

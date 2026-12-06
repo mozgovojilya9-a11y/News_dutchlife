@@ -14,6 +14,7 @@ function describeTopic(t: Topic): string {
   return [
     `Тема: ${t.titleRu}${t.serious ? ' (серьёзная тема — без шуток)' : ''}`,
     `Кратко: ${t.summaryRu}`,
+    t.angleRu ? `Идея подачи: ${t.angleRu}` : '',
     t.unverified ? 'Факты не проверены, известны со слов автора.' : '',
     t.sourceUrls.length ? `Источники: ${t.sourceUrls.join(', ')}` : '',
   ]
@@ -34,7 +35,7 @@ export async function loadAssistantContext(db: Db, path: string, style: Style): 
   }
   const feed = (await listFeedTopics(db, { showSerious: false }))
     .slice(0, FEED_FOR_ASSISTANT)
-    .map((t) => ({ id: t.id, title: t.titleRu, category: t.category, score: t.score }));
+    .map((t) => ({ id: t.id, title: t.titleRu, category: t.category, score: t.score, summary: t.summaryRu, angle: t.angleRu }));
   return { page, feed, style };
 }
 

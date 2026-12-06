@@ -15,8 +15,12 @@ import {
   type Line,
 } from '@/lib/prompter/timeline';
 
-/** Where the line being read sits, as a share of the screen height. */
-const READING_LINE = 0.35;
+/** Where the line being read can sit, in % of the screen height: near the camera, a bit higher than centre, centre. */
+const LINE_POSITIONS = [
+  { value: 18, label: 'У камеры' },
+  { value: 35, label: 'Выше центра' },
+  { value: 50, label: 'Центр' },
+];
 const LINE_HEIGHT = 1.4;
 
 const listeners = new Set<() => void>();
@@ -75,6 +79,9 @@ export function Prompter({ id, paragraphs }: { id: number; paragraphs: string[] 
   const [wpm, setWpm] = useStored('prompter:wpm', DEFAULT_WPM);
   const [font, setFont] = useStored('prompter:font', 44);
   const [mirror, setMirror] = useStored('prompter:mirror', 0);
+  const [linePos, setLinePos] = useStored('prompter:line', 35);
+  const [width, setWidth] = useStored('prompter:width', 100);
+  const readingLine = linePos / 100;
   const [panel, setPanel] = useState(true);
   const [position, setPosition] = useState(0);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -183,6 +190,15 @@ export function Prompter({ id, paragraphs }: { id: number; paragraphs: string[] 
     showPanel();
   }, [countdown, playing, total, seek, showPanel]);
 
+  /** Jumps by `seconds` of speech (negative = back). */
+  const skip = useCallback(
+    (seconds: number) => {
+      seek(units.current + (seconds * wpm) / 60);
+      setPosition(units.current);
+    },
+    [seek, wpm],
+  );
+
   const restart = useCallback(() => {
     setPlaying(false);
     setCountdown(null);
@@ -191,13 +207,20 @@ export function Prompter({ id, paragraphs }: { id: number; paragraphs: string[] 
     setPanel(true);
   }, [seek]);
 
-  // Keyboard on Mac/Windows: space — start/pause, arrows — speed.
+  // Keyboard and Bluetooth remotes (they send PageDown/PageUp, Enter or B):
+  // start/pause — Space, Enter, PageDown, B; 5 s back — PageUp, ←; 5 s forward — →; speed — ↑/↓.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
-      if (e.code === 'Space') {
+      if (['Space', 'Enter', 'NumpadEnter', 'PageDown', 'KeyB', 'MediaPlayPause'].includes(e.code)) {
         e.preventDefault();
         toggle();
+      } else if (e.code === 'PageUp' || e.code === 'ArrowLeft') {
+        e.preventDefault();
+        skip(-5);
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        skip(5);
       } else if (e.code === 'ArrowUp') {
         e.preventDefault();
         setWpm(clampWpm(wpm + 5));
@@ -208,7 +231,7 @@ export function Prompter({ id, paragraphs }: { id: number; paragraphs: string[] 
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [toggle, wpm, setWpm]);
+  }, [toggle, skip, wpm, setWpm]);
 
   // Keep the screen on.
   useEffect(() => {
@@ -248,11 +271,11 @@ export function Prompter({ id, paragraphs }: { id: number; paragraphs: string[] 
   return (
     <div className="fixed inset-0 bg-black text-white select-none" onPointerMove={showPanel}>
       <div ref={scroller} className="h-full overflow-y-auto px-6 [scrollbar-width:none]" onScroll={onScroll} onClick={toggle}>
-        <div style={{ paddingTop: `${READING_LINE * 100}vh`, paddingBottom: `${(1 - READING_LINE) * 100}vh` }}>
+        <div style={{ paddingTop: `${readingLine * 100}vh`, paddingBottom: `${(1 - readingLine) * 100}vh` }}>
           <div
             ref={content}
-            className="relative mx-auto max-w-3xl text-center font-semibold"
-            style={{ fontSize: font, lineHeight: LINE_HEIGHT, transform: mirror ? 'scaleX(-1)' : undefined }}
+            className="relative mx-auto text-center font-semibold"
+            style={{ fontSize: font, lineHeight: LINE_HEIGHT, maxWidth: `min(${width}%, 900px)`, transform: mirror ? 'scaleX(-1)' : undefined }}
           >
             {paragraphs.length === 0 ? (
               <p className="text-zinc-500">В сценарии нет текста</p>
@@ -286,14 +309,21 @@ export function Prompter({ id, paragraphs }: { id: number; paragraphs: string[] 
       </div>
 
       {/* Fades and reading-line markers */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[22vh] bg-gradient-to-b from-black to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black to-transparent" style={{ height: `${Math.min(22, linePos - 8)}vh` }} />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[30vh] bg-gradient-to-t from-black to-transparent" />
-      <div className="pointer-events-none absolute left-0 -translate-y-1/2 text-fuchsia-500" style={{ top: `${READING_LINE * 100}vh` }}>
+      <div className="pointer-events-none absolute left-0 -translate-y-1/2 text-fuchsia-500" style={{ top: `${readingLine * 100}vh` }}>
         <svg viewBox="0 0 10 20" className="h-6 w-3" fill="currentColor"><path d="M0 0l10 10L0 20z" /></svg>
       </div>
-      <div className="pointer-events-none absolute right-0 -translate-y-1/2 text-fuchsia-500" style={{ top: `${READING_LINE * 100}vh` }}>
+      <div className="pointer-events-none absolute right-0 -translate-y-1/2 text-fuchsia-500" style={{ top: `${readingLine * 100}vh` }}>
         <svg viewBox="0 0 10 20" className="h-6 w-3" fill="currentColor"><path d="M10 0L0 10l10 10z" /></svg>
       </div>
+
+      {(playing || !panel) && (
+        <div className="pointer-events-none absolute top-[calc(0.75rem+env(safe-area-inset-top))] right-4 rounded-full bg-zinc-900/70 px-2.5 py-1 text-xs text-zinc-400 tabular-nums">
+          {playing && <span className="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-red-500" />}
+          {formatClock(secondsTotal - secondsLeft)} / {formatClock(secondsTotal)}
+        </div>
+      )}
 
       {countdown !== null && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -317,11 +347,14 @@ export function Prompter({ id, paragraphs }: { id: number; paragraphs: string[] 
             </Link>
           </div>
 
-          <div className="flex items-center justify-center gap-6">
+          <div className="flex items-center justify-center gap-4">
             <button onClick={restart} className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-800 hover:bg-zinc-700" aria-label="С начала">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
                 <path d="M6 5h2v14H6zM20 5.5v13a1 1 0 0 1-1.53.85L9.5 12.85a1 1 0 0 1 0-1.7l8.97-5.5A1 1 0 0 1 20 5.5z" />
               </svg>
+            </button>
+            <button onClick={() => skip(-5)} className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-800 text-xs font-semibold hover:bg-zinc-700" aria-label="Назад на 5 секунд">
+              −5с
             </button>
             <button
               onClick={toggle}
@@ -329,6 +362,9 @@ export function Prompter({ id, paragraphs }: { id: number; paragraphs: string[] 
               aria-label={playing ? 'Пауза' : 'Старт'}
             >
               <PlayIcon playing={playing || countdown !== null} />
+            </button>
+            <button onClick={() => skip(5)} className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-800 text-xs font-semibold hover:bg-zinc-700" aria-label="Вперёд на 5 секунд">
+              +5с
             </button>
             <button
               onClick={() => setMirror(mirror ? 0 : 1)}
@@ -371,9 +407,31 @@ export function Prompter({ id, paragraphs }: { id: number; paragraphs: string[] 
             <span className="w-20 text-right tabular-nums">{font}</span>
           </div>
 
+          <div className="flex items-center gap-3">
+            <span className="w-16 text-zinc-400">Ширина</span>
+            <input type="range" min={50} max={100} step={5} value={width} onChange={(e) => setWidth(Number(e.target.value))} className="flex-1 accent-fuchsia-500" aria-label="Ширина текста" />
+            <span className="w-20 text-right tabular-nums">{width}%</span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="w-16 text-zinc-400">Строка</span>
+            <div className="flex flex-1 gap-1 rounded-full bg-zinc-900 p-1">
+              {LINE_POSITIONS.map((o) => (
+                <button
+                  key={o.value}
+                  onClick={() => setLinePos(o.value)}
+                  className={`flex-1 rounded-full px-2 py-1.5 text-xs ${linePos === o.value ? 'bg-fuchsia-600 text-white' : 'text-zinc-400 hover:text-white'}`}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <p className="text-center text-xs text-zinc-500">
             Тап по тексту — старт/пауза. {wpm === DEFAULT_WPM ? 'Скорость по умолчанию — обычный темп разговорного ролика.' : `Обычный темп — ${DEFAULT_WPM} сл/мин.`}
-            <span className="hidden md:inline"> На клавиатуре: пробел — старт/пауза, ↑/↓ — скорость.</span>
+            <span className="hidden md:inline"> Клавиатура и Bluetooth-пульт: пробел/PageDown — старт/пауза, ←/PageUp — назад 5 с, → — вперёд, ↑/↓ — скорость.</span>
+            {linePos === 18 && <span className="block">«У камеры»: строка у верхнего края, взгляд почти в объектив фронтальной камеры.</span>}
           </p>
         </div>
       </div>

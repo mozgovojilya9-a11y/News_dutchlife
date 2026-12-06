@@ -62,6 +62,7 @@ export async function runCollect(deps: { db: Db; ai: AiProvider; fetchAll: typeo
           category: t.category,
           score: t.score,
           scoreReason: t.scoreReason,
+          angleRu: t.angleRu,
           serious: t.serious,
           sourceUrls: t.itemIds.map((id) => byId.get(id)!.url),
         })

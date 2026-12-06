@@ -48,3 +48,13 @@ describe('buildCurationPrompt', () => {
     expect(prompt).toContain('New meme format');
   });
 });
+
+describe('angleRu', () => {
+  it('keeps the video angle and defaults it to empty', async () => {
+    const { parseCuration, CURATION_SCHEMA } = await import('@/lib/collect/curate');
+    const base = { itemIds: [1], titleRu: 'Т', summaryRu: 'С', category: 'news', score: 7, scoreReason: '', serious: false };
+    expect(parseCuration({ topics: [{ ...base, angleRu: ' Начать с мема «Это норма?» ' }] }, new Set([1]))[0].angleRu).toBe('Начать с мема «Это норма?»');
+    expect(parseCuration({ topics: [base] }, new Set([1]))[0].angleRu).toBe('');
+    expect(CURATION_SCHEMA.properties.topics.items.required).toContain('angleRu');
+  });
+});

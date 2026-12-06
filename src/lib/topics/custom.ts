@@ -15,6 +15,7 @@ const replySchema = z.object({
   category: z.enum(['news', 'memes', 'trends']),
   score: z.number(),
   scoreReason: z.string().default(''),
+  angleRu: z.string().trim().default(''),
   serious: z.boolean().default(false),
 });
 

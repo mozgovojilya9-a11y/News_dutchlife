@@ -11,11 +11,12 @@ describe('buildAssistantPrompt', () => {
         { role: 'assistant', content: 'Вот хук' },
         { role: 'user', content: 'Ещё вариант' },
       ],
-      { page: 'Тема: Кот-мэр', feed: [{ id: 1, title: 'Кот стал мэром', category: 'memes', score: 9 }], style },
+      { page: 'Тема: Кот-мэр', feed: [{ id: 1, title: 'Кот стал мэром', category: 'memes', score: 9, summary: 'Кота выбрали', angle: 'Сравнить с выборами в подъезде' }], style },
     );
     expect(system).toContain('Лёва');
     expect(system).toContain('не шутим');
-    expect(system).toContain('[memes, 9/10] Кот стал мэром');
+    expect(system).toContain('[[тема:1]] [memes, 9/10] Кот стал мэром');
+    expect(system).toContain('Идея подачи: Сравнить с выборами в подъезде');
     expect(system).toContain('Сейчас у автора открыто:\nТема: Кот-мэр');
     expect(prompt).toContain('Автор: Придумай хук\n\nЛёва: Вот хук\n\nАвтор: Ещё вариант');
   });

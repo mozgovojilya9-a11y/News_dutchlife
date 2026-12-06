@@ -42,6 +42,11 @@ async function TopicView({ params }: { params: PageProps<'/topics/[id]'>['params
       </div>
       <h1 className="text-2xl leading-tight font-bold">{topic.titleRu}</h1>
       <p className="text-zinc-300">{topic.summaryRu}</p>
+      {topic.angleRu && (
+        <p className="rounded-xl bg-fuchsia-950/40 px-3 py-2 text-sm text-fuchsia-100/90">
+          <span className="font-semibold">🎬 Идея подачи:</span> {topic.angleRu}
+        </p>
+      )}
       {topic.unverified && <p className="rounded-xl bg-amber-500/15 px-3 py-2 text-sm text-amber-300">⚠️ Факты не проверены: тема со слов автора</p>}
       {topic.authorNote && <p className="text-sm text-zinc-400">📝 {topic.authorNote}</p>}
       {topic.sourceUrls.length > 0 && (

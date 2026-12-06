@@ -27,7 +27,14 @@ export function TopicCard({ topic, now }: { topic: Topic; now: Date }) {
         </Link>
       </h2>
       <p className="text-sm text-zinc-300">{topic.summaryRu}</p>
-      {topic.scoreReason && <p className="text-xs text-zinc-500">💡 {topic.scoreReason}</p>}
+      {topic.angleRu ? (
+        <p className="rounded-lg bg-fuchsia-950/40 px-2.5 py-1.5 text-sm text-fuchsia-100/90">
+          <span className="mr-1">🎬</span>
+          {topic.angleRu}
+        </p>
+      ) : (
+        topic.scoreReason && <p className="text-xs text-zinc-500">💡 {topic.scoreReason}</p>
+      )}
       {topic.sourceUrls[0] && (
         <a href={safeHref(topic.sourceUrls[0])} target="_blank" rel="noreferrer" className="relative z-10 self-start text-xs text-fuchsia-400 underline-offset-2 hover:underline">
           {hostOf(topic.sourceUrls[0])}
