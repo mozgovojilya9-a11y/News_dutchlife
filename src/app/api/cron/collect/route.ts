@@ -1,7 +1,7 @@
 import { checkPassword } from '@/lib/auth/password';
 import { collectNow } from '@/lib/collect/collect-now';
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   const secret = process.env.CRON_SECRET ?? '';

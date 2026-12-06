@@ -5,7 +5,7 @@ import { generateScriptResponse } from '@/lib/scripts/generate';
 import { extractArticle } from '@/lib/topics/extract';
 import { getProviderName, getStyle } from '@/lib/settings/queries';
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST(request: NextRequest, ctx: RouteContext<'/api/topics/[id]/script'>) {
   const { id } = await ctx.params;
