@@ -27,8 +27,16 @@ export const gemini: AiProvider = {
   },
   async *stream({ system, prompt }) {
     try {
+      const t = Date.now();
       const res = await ai().models.generateContentStream({ model: model(), contents: prompt, config: { systemInstruction: system, thinkingConfig: thinkingConfig() } });
-      for await (const chunk of res) if (chunk.text) yield chunk.text;
+      let first = true;
+      for await (const chunk of res) {
+        if (first) {
+          first = false;
+          console.log(`[gemini] ${model()} first chunk after ${Date.now() - t}ms`);
+        }
+        if (chunk.text) yield chunk.text;
+      }
     } catch (e) {
       throw toAiError(e);
     }
