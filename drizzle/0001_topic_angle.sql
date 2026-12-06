@@ -1,0 +1,1 @@
+ALTER TABLE "topics" ADD COLUMN "angle_ru" text DEFAULT '' NOT NULL;
