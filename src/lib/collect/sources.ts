@@ -1,5 +1,14 @@
 import type { SourceDef } from './types';
 
+// Lemmy — открытый аналог Reddit с публичными RSS (Reddit без ключа API больше не отдаёт ленты).
+const lemmy = (community: string, category: SourceDef['category']): SourceDef => ({
+  id: `lemmy_${community}`,
+  name: `Lemmy c/${community}`,
+  category,
+  kind: 'rss',
+  url: `https://lemmy.world/feeds/c/${community}.xml?sort=Hot`,
+});
+
 const reddit = (sub: string, category: SourceDef['category']): SourceDef => ({
   id: `reddit_${sub.toLowerCase()}`,
   name: `r/${sub}`,
@@ -9,7 +18,7 @@ const reddit = (sub: string, category: SourceDef['category']): SourceDef => ({
   subreddit: sub,
 });
 
-// Проверено 2026-12-05. Никаких российских государственных и провластных СМИ.
+// Проверено 2026-12-06. Reddit работает только с REDDIT_CLIENT_ID/SECRET. Никаких российских государственных и провластных СМИ.
 export const SOURCES: SourceDef[] = [
   { id: 'bbc_world', name: 'BBC World', category: 'news', kind: 'rss', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
   { id: 'guardian_world', name: 'The Guardian World', category: 'news', kind: 'rss', url: 'https://www.theguardian.com/world/rss' },
@@ -24,6 +33,11 @@ export const SOURCES: SourceDef[] = [
   reddit('memes', 'memes'),
   reddit('OutOfTheLoop', 'memes'),
   reddit('interestingasfuck', 'trends'),
+  lemmy('memes', 'memes'),
+  lemmy('funny', 'memes'),
+  lemmy('nottheonion', 'news'),
+  { id: 'sky_strange', name: 'Sky News — Strange', category: 'news', kind: 'rss', url: 'https://feeds.skynews.com/feeds/rss/strange.xml' },
+  { id: 'boredpanda', name: 'Bored Panda', category: 'trends', kind: 'rss', url: 'https://www.boredpanda.com/feed/' },
   { id: 'kym_news', name: 'Know Your Meme — новости', category: 'memes', kind: 'rss', url: 'https://knowyourmeme.com/newsfeed.rss' },
   { id: 'kym_memes', name: 'Know Your Meme — мемы', category: 'memes', kind: 'rss', url: 'https://knowyourmeme.com/memes.rss' },
   { id: 'gtrends_us', name: 'Google Trends US', category: 'trends', kind: 'rss', url: 'https://trends.google.com/trending/rss?geo=US' },

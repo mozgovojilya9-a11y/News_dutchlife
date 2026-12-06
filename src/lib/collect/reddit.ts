@@ -1,4 +1,4 @@
-import { fetchRss, cleanText, USER_AGENT } from './fetch-feed';
+import { cleanText, USER_AGENT } from './fetch-feed';
 import { normalizeUrl } from './url';
 import type { RawItemInput, SourceDef } from './types';
 
@@ -30,7 +30,8 @@ type RedditListing = { data: { children: { data: { title: string; permalink: str
 export async function fetchReddit(s: SourceDef, fetchImpl: typeof fetch = fetch): Promise<RawItemInput[]> {
   const sub = s.subreddit!;
   const t = await getToken(fetchImpl);
-  if (!t) return fetchRss({ ...s, url: `https://www.reddit.com/r/${sub}/.rss` }, fetchImpl);
+  // Reddit blocks anonymous RSS/JSON everywhere (403/404/429), so without keys the source is simply skipped.
+  if (!t) return [];
   const res = await fetchImpl(`https://oauth.reddit.com/r/${sub}/hot?limit=25`, {
     headers: { Authorization: `Bearer ${t}`, 'User-Agent': USER_AGENT },
     signal: AbortSignal.timeout(10_000),
