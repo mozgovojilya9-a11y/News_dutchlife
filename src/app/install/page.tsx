@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { InstallButton } from './InstallButton';
+import { DOWNLOADS, InstallButton } from './InstallButton';
 
 export const metadata: Metadata = {
   title: 'Скачать «Новостную кухню»',
@@ -12,19 +12,22 @@ const PLATFORMS = [
   {
     name: 'Mac',
     icon: '💻',
+    download: DOWNLOADS.mac,
     steps: [
-      'Открой эту страницу в Chrome или Edge и нажми «Скачать для Mac».',
-      'В Safari: меню Файл → «Добавить в Dock…» (macOS 14 и новее).',
-      'Значок появится в Dock и в Launchpad, приложение откроется в своём окне.',
+      'Скачай файл Novostnaya-Kuhnya-Mac.dmg и открой его.',
+      'Перетащи значок «Новостная кухня» в папку «Программы».',
+      'Первый запуск: macOS скажет, что не может проверить разработчика. Нажми «Готово», открой Системные настройки → «Конфиденциальность и безопасность», прокрути вниз и нажми «Всё равно открыть». Это нужно сделать один раз.',
+      'Дальше приложение открывается из Launchpad или Dock, как обычное.',
     ],
   },
   {
     name: 'Windows',
     icon: '🪟',
+    download: DOWNLOADS.windows,
     steps: [
-      'Открой эту страницу в Edge или Chrome и нажми «Скачать для Windows».',
-      'Если кнопки нет: значок установки справа в адресной строке или меню ⋯ → «Приложения» → «Установить».',
-      'Приложение появится в меню «Пуск», его можно закрепить на панели задач.',
+      'Скачай файл Novostnaya-Kuhnya-Windows.exe и запусти его.',
+      'Если появится синее окно «Windows защитила ваш компьютер», нажми «Подробнее» → «Выполнить в любом случае». Это нужно сделать один раз.',
+      'Приложение установится само, значок появится на рабочем столе и в меню «Пуск».',
     ],
   },
   {
@@ -67,7 +70,7 @@ export default function InstallPage() {
       </ul>
 
       <section className="w-full text-left">
-        <h2 className="mb-3 text-lg font-semibold">Установка на другие устройства</h2>
+        <h2 className="mb-3 text-lg font-semibold">Как установить</h2>
         <div className="flex flex-col gap-2">
           {PLATFORMS.map((p) => (
             <details key={p.name} className="card group">
@@ -81,11 +84,16 @@ export default function InstallPage() {
                   <li key={s}>{s}</li>
                 ))}
               </ol>
+              {'download' in p && p.download && (
+                <a href={p.download.href} className="mt-3 inline-block text-sm text-fuchsia-400 hover:underline">
+                  ⬇️ {p.download.label}
+                </a>
+              )}
             </details>
           ))}
         </div>
         <p className="mt-4 text-sm text-zinc-500">
-          Приложение обновляется само: скачивать новые версии не нужно. Для входа нужен общий пароль.
+          Приложение обновляется само: все новые функции появляются сразу, переустанавливать не нужно. Для входа нужен общий пароль. Мы не покупали платную подпись Apple и Microsoft, поэтому при первом запуске система предупреждает о неизвестном разработчике.
         </p>
       </section>
 

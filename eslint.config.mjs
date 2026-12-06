@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Separate Electron project (CommonJS), built by its own workflow.
+    "desktop/**",
   ]),
 ]);
 
