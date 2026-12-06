@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import { Suspense } from 'react';
 import { Nav } from '@/components/Nav';
+import { Assistant } from '@/components/Assistant';
 
 const inter = Inter({ variable: '--font-inter', subsets: ['latin', 'cyrillic'] });
 
@@ -26,6 +27,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         {children}
         <Suspense>
           <Nav />
+        </Suspense>
+        <Suspense>
+          <Assistant />
         </Suspense>
       </body>
     </html>
