@@ -73,7 +73,7 @@ Reddit блокирует анонимные запросы с серверов,
 cp .env.example .env.local        # заполни переменные
 # Локальная база без аккаунта Supabase:
 echo 'DATABASE_URL=pglite:./.data/dev' >> .env.local
-mkdir -p .data && (set -a; . ./.env.local; set +a; npm run db:migrate)
+mkdir -p .data && (set -a; . ./.env.local; set +a; npm run db:migrate:local)
 npm run dev
 npm test
 ```
