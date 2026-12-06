@@ -61,3 +61,15 @@ describe('loadAssistantContext', () => {
     expect(home.page).toBeNull();
   });
 });
+
+describe('loadAssistantContext sources', () => {
+  it('includes what the sources say for the open topic', async () => {
+    const db = await createTestDb();
+    const { rawItems } = await import('@/db/schema');
+    const [t] = await db.insert(topics).values({ titleRu: 'Хуанг', summaryRu: 's', category: 'news', score: 9, scoreReason: '', sourceUrls: [] }).returning();
+    await db.insert(rawItems).values({ sourceId: 'x', category: 'news', url: 'https://a.com/1', title: 'Huang said', excerpt: 'I don’t know 260 times', topicId: t.id });
+    const c = await loadAssistantContext(db, `/topics/${t.id}`, style);
+    expect(c.page).toContain('Что пишут источники');
+    expect(c.page).toContain('Huang said: I don’t know 260 times');
+  });
+});

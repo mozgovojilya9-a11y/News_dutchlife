@@ -6,9 +6,17 @@ import type { Style } from '@/lib/scripts/prompt';
 import { getScript } from '@/lib/scripts/queries';
 import { getTopic, listFeedTopics } from '@/lib/topics/queries';
 import { RATE_LIMIT_MSG } from '@/lib/scripts/generate';
+import { rawExcerptsFor } from '@/lib/scripts/context';
 import { buildAssistantPrompt, pageTarget, type AssistantContext, type ChatMessage } from './prompt';
 
 const FEED_FOR_ASSISTANT = 15;
+const MAX_SOURCE_CHARS = 3000;
+
+/** What the sources say about the topic (stored text only, no page downloads, so the reply stays fast). */
+async function sourceFacts(db: Db, t: Topic): Promise<string> {
+  const text = t.custom && t.contextText ? t.contextText : (await rawExcerptsFor(db, t.id)).join('\n');
+  return text ? `Что пишут источники (факты бери только отсюда):\n${text.slice(0, MAX_SOURCE_CHARS)}` : '';
+}
 
 function describeTopic(t: Topic): string {
   return [
@@ -28,10 +36,10 @@ export async function loadAssistantContext(db: Db, path: string, style: Style): 
   let page: string | null = null;
   if (target?.kind === 'topic') {
     const t = await getTopic(db, target.id);
-    if (t) page = describeTopic(t);
+    if (t) page = [describeTopic(t), await sourceFacts(db, t)].filter(Boolean).join('\n\n');
   } else if (target?.kind === 'script') {
     const s = await getScript(db, target.id);
-    if (s) page = `${describeTopic(s.topic)}\n\nСценарий по этой теме:\n${formatScriptForCopy(s.doc)}`;
+    if (s) page = [describeTopic(s.topic), await sourceFacts(db, s.topic), `Сценарий по этой теме:\n${formatScriptForCopy(s.doc)}`].filter(Boolean).join('\n\n');
   }
   const feed = (await listFeedTopics(db, { showSerious: false }))
     .slice(0, FEED_FOR_ASSISTANT)
