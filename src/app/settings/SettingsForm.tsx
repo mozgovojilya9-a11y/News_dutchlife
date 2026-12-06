@@ -24,11 +24,12 @@ export function SettingsForm({ style, provider }: { style: Style; provider: Prov
         <fieldset className="flex flex-col gap-2 text-sm text-zinc-300">
           <legend className="mb-1">ИИ</legend>
           <label className="flex items-center gap-2">
-            <input type="radio" name="provider" value="gemini" defaultChecked={provider === 'gemini'} className="accent-fuchsia-500" /> Gemini (основной)
+            <input type="radio" name="provider" value="groq" defaultChecked={provider === 'groq'} className="accent-fuchsia-500" /> Groq — быстрый, отвечает за пару секунд (рекомендуется)
           </label>
           <label className="flex items-center gap-2">
-            <input type="radio" name="provider" value="groq" defaultChecked={provider === 'groq'} className="accent-fuchsia-500" /> Groq (запасной, если Gemini упёрся в лимит)
+            <input type="radio" name="provider" value="gemini" defaultChecked={provider === 'gemini'} className="accent-fuchsia-500" /> Gemini — на бесплатном тарифе бывает медленным и быстро упирается в лимит
           </label>
+          <span className="text-xs text-zinc-500">Если выбранный ИИ не отвечает, приложение само переключится на второй.</span>
         </fieldset>
         <button className="btn-primary" disabled={pending}>
           {pending ? 'Сохраняю…' : 'Сохранить'}

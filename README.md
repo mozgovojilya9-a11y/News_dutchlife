@@ -25,7 +25,7 @@
 | `APP_PASSWORD` | Общий пароль для входа: ты и друг |
 | `SESSION_SECRET` | Случайная строка: `openssl rand -base64 32` |
 | `CRON_SECRET` | Ещё одна случайная строка, для запуска сбора по расписанию |
-| `AI_PROVIDER` | `gemini` (по умолчанию) или `groq` |
+| `AI_PROVIDER` | `groq` (рекомендуется: быстрый) или `gemini`. Если заданы оба ключа, при отказе одного ИИ приложение само переходит на другой |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Ключ и имя модели. Имя актуальной Flash-модели смотри в AI Studio |
 | `GROQ_API_KEY`, `GROQ_MODEL` | По желанию |
 | `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` | По желанию |
