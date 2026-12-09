@@ -1,0 +1,1 @@
+ALTER TABLE "topics" ADD COLUMN "trend_ru" text DEFAULT '' NOT NULL;

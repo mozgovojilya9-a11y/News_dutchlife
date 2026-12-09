@@ -15,6 +15,13 @@
       "when": 1796525406601,
       "tag": "0001_topic_angle",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796837888370,
+      "tag": "0002_topic_trend",
+      "breakpoints": true
     }
   ]
 }
