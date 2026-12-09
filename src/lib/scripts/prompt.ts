@@ -64,6 +64,9 @@ export function buildScriptPrompt(o: { topic: Topic; context: string; length: Sc
     `Тема: ${o.topic.titleRu}`,
     `Кратко: ${o.topic.summaryRu}`,
     ...(o.topic.angleRu ? [`Идея подачи от редактора (используй, если она смешная и опирается на факты): ${o.topic.angleRu}`] : []),
+    ...(o.topic.trendRu
+      ? [`Тема сейчас на волне: ${o.topic.trendRu}. Зацепи это в первые 3 секунды и в хэштегах — зритель должен сразу узнать то, что видит повсюду.`]
+      : []),
     `Ссылки на источники:\n${o.topic.sourceUrls.map((u) => `- ${u}`).join('\n') || '- нет'}`,
     `Источники:\n${o.context}`,
   ].join('\n\n');

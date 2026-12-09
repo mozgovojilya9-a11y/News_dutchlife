@@ -51,21 +51,68 @@ describe('runCollect', () => {
     expect(ai2.calls).toBe(0);
   });
 
-  it('stops on rate limit and resumes next run', async () => {
+  it('waits out a short rate limit and carries on', async () => {
     const db = await createTestDb();
     const items = Array.from({ length: 30 }, (_, i) => item(i + 1));
     const ai = fakeAi((p, call) => {
       if (call === 2) throw new RateLimitError('429');
       return { topics: [topicFor(idsIn(p))] };
     });
-    const r = await runCollect({ db, ai, fetchAll: fetchOf(items), sources: [] });
+    const waits: number[] = [];
+    const r = await runCollect({ db, ai, fetchAll: fetchOf(items), sources: [] }, { rateLimitWaitMs: 5, sleep: async (ms) => void waits.push(ms) });
+    expect(r.rateLimited).toBe(false);
+    expect(waits).toEqual([5]);
+    expect((await db.select().from(rawItems)).every((x) => x.processed)).toBe(true);
+  });
+
+  it('stops when the limit does not clear and resumes next run', async () => {
+    const db = await createTestDb();
+    const items = Array.from({ length: 30 }, (_, i) => item(i + 1));
+    const ai = fakeAi((p, call) => {
+      if (call >= 2) throw new RateLimitError('429');
+      return { topics: [topicFor(idsIn(p))] };
+    });
+    const r = await runCollect({ db, ai, fetchAll: fetchOf(items), sources: [] }, { rateLimitWaitMs: 1, sleep: async () => {} });
     expect(r.rateLimited).toBe(true);
     let rows = await db.select().from(rawItems);
-    expect(rows.filter((x) => x.processed)).toHaveLength(25);
+    expect(rows.filter((x) => x.processed)).toHaveLength(20);
     const r2 = await runCollect({ db, ai: fakeAi((p) => ({ topics: [topicFor(idsIn(p))] })), fetchAll: fetchOf([]), sources: [] });
     expect(r2.rateLimited).toBe(false);
     rows = await db.select().from(rawItems);
     expect(rows.filter((x) => x.processed)).toHaveLength(30);
+  });
+
+  it('gives the AI the most promising items first and stops when out of time', async () => {
+    const db = await createTestDb();
+    const items: RawItemInput[] = [
+      ...Array.from({ length: 25 }, (_, i) => ({ ...item(i + 1), sourceId: 'bbc_world', title: `Budget talk number ${i}` })),
+      { ...item(40), sourceId: 'boredpanda', title: 'Cat elected mayor' },
+      { ...item(41), sourceId: 'gtrends_nl', title: 'sinterklaas', excerpt: 'Поисков: 500K+.' },
+      { ...item(42), sourceId: 'bbc_world', title: 'Sinterklaas arrives by helicopter' },
+    ];
+    const prompts: string[] = [];
+    let t = 0;
+    const ai = fakeAi((p) => {
+      prompts.push(p);
+      t += 1000;
+      return { topics: [] };
+    });
+    const r = await runCollect({ db, ai, fetchAll: fetchOf(items), sources: [] }, { budgetMs: 500, now: () => t });
+    expect(ai.calls).toBe(1);
+    expect(r.trends).toBe(1);
+    expect(prompts[0]).toContain('Сейчас ищут в Google');
+    expect(prompts[0]).toContain('- sinterklaas — 500K');
+    expect(prompts[0]).toContain('[📈 тренд: sinterklaas] Sinterklaas arrives by helicopter');
+    expect(prompts[0]).toContain('Cat elected mayor');
+  });
+
+  it('drops items too old for TikTok without asking the AI', async () => {
+    const db = await createTestDb();
+    await db.insert(rawItems).values({ ...item(1), fetchedAt: new Date(Date.now() - 3 * 86_400_000) });
+    const ai = fakeAi(() => ({ topics: [] }));
+    await runCollect({ db, ai, fetchAll: fetchOf([]), sources: [] });
+    expect(ai.calls).toBe(0);
+    expect((await db.select().from(rawItems))[0].processed).toBe(true);
   });
 
   it('leaves items unprocessed when the AI returns garbage', async () => {

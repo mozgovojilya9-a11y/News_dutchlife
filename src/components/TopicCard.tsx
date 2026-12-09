@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import type { Topic } from '@/db/schema';
+import { sourceSites } from '@/lib/topics/rank';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, hostOf, safeHref, timeAgo } from '@/lib/ui/format';
+
+const sourcesLabel = (n: number) => `${n} ${n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'источника' : 'источников'}`;
 
 function scoreColor(score: number) {
   if (score >= 8) return 'bg-emerald-500/20 text-emerald-300';
@@ -26,6 +29,12 @@ export function TopicCard({ topic, now }: { topic: Topic; now: Date }) {
           {topic.titleRu}
         </Link>
       </h2>
+      {(topic.trendRu || sourceSites(topic) >= 3) && (
+        <div className="flex flex-wrap gap-1.5 text-xs">
+          {topic.trendRu && <span className="rounded-md bg-orange-500/20 px-1.5 py-0.5 text-orange-200">📈 На волне: {topic.trendRu}</span>}
+          {sourceSites(topic) >= 3 && <span className="rounded-md bg-zinc-700/50 px-1.5 py-0.5 text-zinc-300">🗞 Пишут {sourcesLabel(sourceSites(topic))}</span>}
+        </div>
+      )}
       <p className="text-sm text-zinc-300">{topic.summaryRu}</p>
       {topic.angleRu ? (
         <p className="rounded-lg bg-fuchsia-950/40 px-2.5 py-1.5 text-sm text-fuchsia-100/90">

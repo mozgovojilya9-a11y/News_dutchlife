@@ -5,7 +5,7 @@ export type ChatMessage = { role: 'user' | 'assistant'; content: string };
 export const MAX_MESSAGES = 16;
 export const MAX_MESSAGE_CHARS = 4000;
 
-export type FeedTopic = { id: number; title: string; category: string; score: number; summary: string; angle: string };
+export type FeedTopic = { id: number; title: string; category: string; score: number; summary: string; angle: string; trend?: string };
 
 export type AssistantContext = {
   /** What the user has open right now: a topic or a script, already as text. */
@@ -61,8 +61,8 @@ export function buildAssistantPrompt(messages: ChatMessage[], ctx: AssistantCont
   if (ctx.style.examples.trim()) parts.push(`Примеры наших удачных сценариев (повторяй подачу, не содержание):\n${ctx.style.examples.trim()}`);
   if (ctx.feed.length) {
     parts.push(
-      `Свежие темы из ленты приложения (ID, категория, оценка «годится для ролика» 0–10):\n${ctx.feed
-        .map((t) => `- [[тема:${t.id}]] [${t.category}, ${t.score}/10] ${t.title}\n  Суть: ${t.summary}${t.angle ? `\n  Идея подачи: ${t.angle}` : ''}`)
+      `Свежие темы из ленты приложения, от самых горячих (ID, категория, оценка «годится для ролика» 0–10, волна, на которой тема сейчас). Когда предлагаешь идеи, в первую очередь бери темы «на волне»: их сейчас ищут, и ролик может залететь:\n${ctx.feed
+        .map((t) => `- [[тема:${t.id}]] [${t.category}, ${t.score}/10${t.trend ? `, 📈 на волне: ${t.trend}` : ''}] ${t.title}\n  Суть: ${t.summary}${t.angle ? `\n  Идея подачи: ${t.angle}` : ''}`)
         .join('\n')}`,
     );
   }

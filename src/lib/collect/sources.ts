@@ -18,7 +18,7 @@ const reddit = (sub: string, category: SourceDef['category']): SourceDef => ({
   subreddit: sub,
 });
 
-// Проверено 2026-12-06. Reddit работает только с REDDIT_CLIENT_ID/SECRET. Никаких российских государственных и провластных СМИ.
+// Проверено 2026-12-09. Reddit работает только с REDDIT_CLIENT_ID/SECRET. Никаких российских государственных и провластных СМИ.
 export const SOURCES: SourceDef[] = [
   { id: 'bbc_world', name: 'BBC World', category: 'news', kind: 'rss', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
   { id: 'guardian_world', name: 'The Guardian World', category: 'news', kind: 'rss', url: 'https://www.theguardian.com/world/rss' },
@@ -40,6 +40,12 @@ export const SOURCES: SourceDef[] = [
   { id: 'boredpanda', name: 'Bored Panda', category: 'trends', kind: 'rss', url: 'https://www.boredpanda.com/feed/' },
   { id: 'kym_news', name: 'Know Your Meme — новости', category: 'memes', kind: 'rss', url: 'https://knowyourmeme.com/newsfeed.rss' },
   { id: 'kym_memes', name: 'Know Your Meme — мемы', category: 'memes', kind: 'rss', url: 'https://knowyourmeme.com/memes.rss' },
+  { id: 'dailydot', name: 'Daily Dot — интернет-культура и TikTok', category: 'trends', kind: 'rss', url: 'https://www.dailydot.com/feed/' },
+  { id: 'indy100', name: 'indy100 — вирусное', category: 'trends', kind: 'rss', url: 'https://www.indy100.com/rss' },
+  { id: 'dexerto', name: 'Dexerto — стримеры, игры, интернет', category: 'trends', kind: 'rss', url: 'https://www.dexerto.com/feed/' },
+  { id: 'nu_opmerkelijk', name: 'NU.nl — Opmerkelijk', category: 'news', kind: 'rss', url: 'https://www.nu.nl/rss/Opmerkelijk' },
+  { id: 'ad_bizar', name: 'AD — Bizar', category: 'news', kind: 'rss', url: 'https://www.ad.nl/bizar/rss.xml' },
+  { id: 'gtrends_ua', name: 'Google Trends UA', category: 'trends', kind: 'rss', url: 'https://trends.google.com/trending/rss?geo=UA' },
   { id: 'gtrends_us', name: 'Google Trends US', category: 'trends', kind: 'rss', url: 'https://trends.google.com/trending/rss?geo=US' },
   { id: 'gtrends_nl', name: 'Google Trends NL', category: 'trends', kind: 'rss', url: 'https://trends.google.com/trending/rss?geo=NL' },
   { id: 'gtrends_gb', name: 'Google Trends GB', category: 'trends', kind: 'rss', url: 'https://trends.google.com/trending/rss?geo=GB' },

@@ -21,6 +21,8 @@ export const groq: AiProvider = {
         model: model(),
         messages: msgs(sys, prompt),
         response_format: { type: 'json_object' },
+        // Low reasoning: several times fewer tokens, so collection stays inside the free per-minute limit.
+        ...fast(),
       });
       return parseJsonReply(res.choices[0]?.message?.content ?? '') as T;
     } catch (e) {

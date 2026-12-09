@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Category } from './types';
+import type { Trend } from './trends';
 
 export type CuratedTopic = {
   itemIds: number[];
@@ -9,6 +10,7 @@ export type CuratedTopic = {
   score: number;
   scoreReason: string;
   angleRu: string;
+  trendRu: string;
   serious: boolean;
 };
 
@@ -25,6 +27,11 @@ const topicFields = {
     type: 'string',
     description:
       'Идея подачи для ролика, 1–2 предложения: в чём шутка или неожиданный угол, с какой фразы начать и какой мем или картинку вставить. Для серьёзной темы — как рассказать спокойно и понятно.',
+  },
+  trendRu: {
+    type: 'string',
+    description:
+      'К какому текущему тренду, поисковому запросу или громкому обсуждению привязана тема — 2–6 слов на русском. Пустая строка, если ни к какому.',
   },
   serious: { type: 'boolean' },
 };
@@ -59,26 +66,40 @@ export const SCORING_RULES = [
   '- понятность без контекста: зритель должен понять суть за 5 секунд;',
   '- визуальность: есть фото, видео, скрин или мем, который можно показать;',
   '- узнаваемость: известные люди, бренды, страны, бытовые ситуации, с которыми все сталкивались;',
-  '- повод для комментариев: зрители захотят спорить или делиться своим опытом.',
+  '- повод для комментариев: зрители захотят спорить или делиться своим опытом;',
+  '- актуальность: тема на волне — её сейчас ищут (есть в списке трендов) или о ней пишут сразу несколько источников (пометка 🔥). Такой ролик попадает в волну и залетает в рекомендации: +1–2 к score, если над темой есть что пошутить.',
   'Шкала: 9–10 — абсурдная и вирусная история, которую хочется переслать другу; 7–8 — хорошая тема с понятной шуткой; 4–6 — можно, но придётся постараться; 0–3 — скучно, сложно или нечего показать.',
   'Скучная политика, сухая экономика, биржа, локальные мелочи, спорт без курьёза, некрологи — низкий score. Не завышай: высокие оценки только для действительно сильных тем.',
   SERIOUS_RULE,
   'Никаких выдуманных фактов: пересказывай только то, что есть в материалах.',
 ].join('\n');
 
-export function buildCurationPrompt(items: { id: number; title: string; excerpt: string; category: Category }[]): { system: string; prompt: string } {
+type CurationItem = { id: number; title: string; excerpt: string; category: Category; buzz?: number; trend?: string | null };
+
+const signals = (i: CurationItem) =>
+  [i.buzz ? `🔥 ещё ${i.buzz} ист.` : '', i.trend ? `📈 тренд: ${i.trend}` : ''].filter(Boolean).map((x) => `[${x}] `).join('');
+
+export function buildCurationPrompt(items: CurationItem[], trends: Trend[] = []): { system: string; prompt: string } {
   const system = [
     EDITOR_ROLE,
     'Тебе дают список свежих материалов. Объедини материалы об одном и том же событии в одну тему (itemIds — id всех таких материалов).',
     'Для каждой темы напиши titleRu (до 90 символов, живо, но без кликбейта и без выдумок) и summaryRu (2–3 предложения), выбери category: news — новости, memes — мемы и интернет-культура, trends — тренды и то, что все ищут.',
     'Для каждой темы придумай angleRu — конкретную идею подачи: в чём шутка, с какой фразы начать ролик, какой известный мем-шаблон или картинку вставить. Шутки строй вокруг фактов из материалов, ничего не выдумывай.',
     SCORING_RULES,
+    'trendRu: если тема на волне (совпадает с трендом из списка, о ней пишут многие источники или это известный мем/челлендж), коротко назови эту волну. Иначе пустая строка. Не притягивай за уши.',
+    'Отдельный поисковый запрос из Google Trends (одно-два слова) делай темой, только если по нему понятно, что случилось, и есть что показать; иначе пропусти.',
     'Рекламу, мусор и непонятные обрывки можно не включать ни в одну тему.',
   ].join('\n\n');
+  const trendList = trends.length
+    ? `Сейчас ищут в Google (запрос — примерно поисков):\n${trends
+        .slice(0, 25)
+        .map((t) => `- ${t.term}${t.traffic ? ` — ${t.traffic >= 1e6 ? `${Math.round(t.traffic / 1e5) / 10}M` : `${Math.round(t.traffic / 1e3)}K`}` : ''}`)
+        .join('\n')}\n\n`
+    : '';
   const prompt = items
-    .map((i) => `[id:${i.id}] (${i.category}) ${i.title}${i.excerpt ? `\n${i.excerpt}` : ''}`)
+    .map((i) => `[id:${i.id}] (${i.category}) ${signals(i)}${i.title}${i.excerpt ? `\n${i.excerpt.slice(0, 300)}` : ''}`)
     .join('\n\n');
-  return { system, prompt: `Материалы:\n\n${prompt}` };
+  return { system, prompt: `${trendList}Материалы:\n\n${prompt}` };
 }
 
 const topicSchema = z.object({
@@ -89,6 +110,7 @@ const topicSchema = z.object({
   score: z.number(),
   scoreReason: z.string().default(''),
   angleRu: z.string().trim().default(''),
+  trendRu: z.string().trim().default(''),
   serious: z.boolean().default(false),
 });
 

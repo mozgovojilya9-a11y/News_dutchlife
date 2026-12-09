@@ -10,7 +10,8 @@ export async function collectNow(): Promise<CollectReport> {
   const start = Date.now();
   const at = () => `${((Date.now() - start) / 1000).toFixed(1)}s`;
   const db = getDb();
-  const ai = getProvider(await getProviderName(db));
+  // No switching to the backup model here: a slow backup would eat the whole time limit on one batch.
+  const ai = getProvider(await getProviderName(db), { fallback: false });
   console.log(`[collect] ${at()} provider=${ai.name}`);
   const timedAi: AiProvider = {
     ...ai,
@@ -28,7 +29,7 @@ export async function collectNow(): Promise<CollectReport> {
     console.log(`[collect] ${at()} fetched ${r.items.length} items, ${r.errors.length} source errors`);
     return r;
   };
-  const report = await runCollect({ db, ai: timedAi, fetchAll: timedFetchAll, sources: SOURCES });
+  const report = await runCollect({ db, ai: timedAi, fetchAll: timedFetchAll, sources: SOURCES }, { budgetMs: 230_000 });
   console.log(`[collect] ${at()} done`, JSON.stringify(report));
   return report;
 }

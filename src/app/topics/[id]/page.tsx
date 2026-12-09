@@ -42,6 +42,9 @@ async function TopicView({ params }: { params: PageProps<'/topics/[id]'>['params
       </div>
       <h1 className="text-2xl leading-tight font-bold">{topic.titleRu}</h1>
       <p className="text-zinc-300">{topic.summaryRu}</p>
+      {topic.trendRu && (
+        <p className="self-start rounded-lg bg-orange-500/20 px-2.5 py-1 text-sm text-orange-200">📈 На волне: {topic.trendRu} — снимай, пока не остыло</p>
+      )}
       {topic.angleRu && (
         <p className="rounded-xl bg-fuchsia-950/40 px-3 py-2 text-sm text-fuchsia-100/90">
           <span className="font-semibold">🎬 Идея подачи:</span> {topic.angleRu}
