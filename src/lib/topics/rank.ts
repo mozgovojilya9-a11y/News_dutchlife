@@ -14,7 +14,7 @@ export function sourceSites(t: Pick<Topic, 'sourceUrls'>): number {
  */
 export function hotScore(t: Pick<Topic, 'score' | 'trendRu' | 'sourceUrls' | 'createdAt'>, now: Date): number {
   const ageDays = Math.max(0, now.getTime() - t.createdAt.getTime()) / 86_400_000;
-  const wave = (t.trendRu ? 1.5 : 0) + Math.min(sourceSites(t) - 1, 3) * 0.5;
+  const wave = (t.trendRu ? 1 : 0) + Math.min(sourceSites(t) - 1, 3) * 0.5;
   return t.score + wave - ageDays * 1.5;
 }
 
